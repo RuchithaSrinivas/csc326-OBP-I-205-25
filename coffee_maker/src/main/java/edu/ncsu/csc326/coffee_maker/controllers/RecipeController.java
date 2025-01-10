@@ -20,16 +20,16 @@ import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 /**
  * Controller for Recipes.
  */
-@CrossOrigin("*")
+@CrossOrigin ( "*" )
 @RestController
-@RequestMapping("/api/recipes")
+@RequestMapping ( "/api/recipes" )
 public class RecipeController {
 
-	/** Connection to RecipeService */
-	@Autowired
-	private RecipeService recipeService;
-	
-	/**
+    /** Connection to RecipeService */
+    @Autowired
+    private RecipeService recipeService;
+
+    /**
      * REST API method to provide GET access to all recipes in the system
      *
      * @return JSON representation of all recipes
@@ -38,7 +38,7 @@ public class RecipeController {
     public List<RecipeDto> getRecipes () {
         return recipeService.getAllRecipes();
     }
-    
+
     /**
      * REST API method to provide GET access to a specific recipe, as indicated
      * by the path variable provided (the name of the recipe desired)
@@ -47,14 +47,14 @@ public class RecipeController {
      *            recipe name
      * @return response to the request
      */
-    @GetMapping("{name}")
-    public ResponseEntity<RecipeDto> getRecipe ( @PathVariable("name") String name ) {
-        RecipeDto recipeDto = recipeService.getRecipeByName(name);
-        return ResponseEntity.ok(recipeDto);
+    @GetMapping ( "{name}" )
+    public ResponseEntity<RecipeDto> getRecipe ( @PathVariable ( "name" ) final String name ) {
+        final RecipeDto recipeDto = recipeService.getRecipeByName( name );
+        return ResponseEntity.ok( recipeDto );
     }
-    
+
     /**
-     * REST API method to provide POST access to the Recipe model. 
+     * REST API method to provide POST access to the Recipe model.
      *
      * @param recipeDto
      *            The valid Recipe to be saved.
@@ -62,18 +62,19 @@ public class RecipeController {
      *         the inventory, or an error if it could not be
      */
     @PostMapping
-    public ResponseEntity<RecipeDto> createRecipe(@RequestBody RecipeDto recipeDto) {
-    	if (recipeService.isDuplicateName(recipeDto.getName())) {
-    		return new ResponseEntity<>(recipeDto, HttpStatus.CONFLICT);
-    	}
-    	if (recipeService.getAllRecipes().size() < 3) {
-    		RecipeDto savedRecipeDto = recipeService.createRecipe(recipeDto);
-    		return ResponseEntity.ok(savedRecipeDto);
-    	} else {
-    		return new ResponseEntity<>(recipeDto, HttpStatus.INSUFFICIENT_STORAGE);
-    	}
+    public ResponseEntity<RecipeDto> createRecipe ( @RequestBody final RecipeDto recipeDto ) {
+        if ( recipeService.isDuplicateName( recipeDto.getName() ) ) {
+            return new ResponseEntity<>( recipeDto, HttpStatus.CONFLICT );
+        }
+        if ( recipeService.getAllRecipes().size() < 3 ) {
+            final RecipeDto savedRecipeDto = recipeService.createRecipe( recipeDto );
+            return ResponseEntity.ok( savedRecipeDto );
+        }
+        else {
+            return new ResponseEntity<>( recipeDto, HttpStatus.INSUFFICIENT_STORAGE );
+        }
     }
-    
+
     /**
      * REST API method to allow deleting a Recipe from the CoffeeMaker's
      * Inventory, by making a DELETE request to the API endpoint and indicating
@@ -84,9 +85,9 @@ public class RecipeController {
      * @return Success if the recipe could be deleted; an error if the recipe
      *         does not exist
      */
-    @DeleteMapping("{id}")
-    public ResponseEntity<String> deleteRecipe(@PathVariable("id") Long recipeId) {
-    	recipeService.deleteRecipe(recipeId);
-    	return ResponseEntity.ok("Recipe deleted successfully.");
+    @DeleteMapping ( "{id}" )
+    public ResponseEntity<String> deleteRecipe ( @PathVariable ( "id" ) final Long recipeId ) {
+        recipeService.deleteRecipe( recipeId );
+        return ResponseEntity.ok( "Recipe deleted successfully." );
     }
 }
