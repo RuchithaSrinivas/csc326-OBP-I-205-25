@@ -33,7 +33,8 @@ public class RecipeServiceImpl implements RecipeService {
     @Override
     public RecipeDto createRecipe ( final RecipeDto recipeDto ) {
         final Recipe recipe = RecipeMapper.mapToRecipe( recipeDto );
-        return RecipeMapper.mapToRecipeDto( recipe );
+        final Recipe savedRecipe = recipeRepository.save( recipe );
+        return RecipeMapper.mapToRecipeDto( savedRecipe );
     }
 
     /**
