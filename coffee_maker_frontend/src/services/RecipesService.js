@@ -1,5 +1,5 @@
 import axios from "axios"
-
+//adding comment to commit
 /** Base URL for the Recipe API - Correspond to methods in Backend's Recipe Controller. */
 const REST_API_BASE_URL = "http://localhost:8080/api/recipes"
 
@@ -13,4 +13,4 @@ export const createRecipe = (recipe) => axios.post(REST_API_BASE_URL, recipe)
 export const getRecipe = (id) => axios.get(REST_API_BASE_URL + "/" + id)
 
 /** DELETE Recipe - deletes the recipe with the given id */
-export const deleteRecipe = (id) => axios.get(REST_API_BASE_URL + "/" + id)
+export const deleteRecipe = (id) => axios.delete(REST_API_BASE_URL + "/" + id)
