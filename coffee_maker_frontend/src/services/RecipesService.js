@@ -1,5 +1,5 @@
 import axios from "axios"
-//adding comment to commit
+
 /** Base URL for the Recipe API - Correspond to methods in Backend's Recipe Controller. */
 const REST_API_BASE_URL = "http://localhost:8080/api/recipes"
 
