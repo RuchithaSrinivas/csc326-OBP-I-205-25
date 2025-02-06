@@ -22,10 +22,13 @@ const ListRecipesComponent = () => {
             console.error(error)
         })
     }
-
+	
+	{/* commenting this because I wnat to navigate from AddRecipeComonent from header */}
+	{/*
     function addNewRecipe() {
         navigator('/add-recipe')
     }
+	*/}
 
     function removeRecipe(id) {
         console.log(id)
@@ -40,7 +43,7 @@ const ListRecipesComponent = () => {
     return (
         <div className="container">
             <h2 className="text-center">List of Recipes</h2>
-            <button className="btn btn-primary mb-2" onClick={ addNewRecipe }>Add Recipe</button>
+            {/*<button className="btn btn-primary mb-2" onClick={ addNewRecipe }>Add Recipe</button>*/}
             <table className="table table-striped table-bordered">
                 <thead>
                     <tr>
