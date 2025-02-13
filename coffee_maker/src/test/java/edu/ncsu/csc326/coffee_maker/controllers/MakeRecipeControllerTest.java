@@ -7,6 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.HashMap;
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import edu.ncsu.csc326.coffee_maker.TestUtils;
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.entity.Inventory;
 import edu.ncsu.csc326.coffee_maker.entity.Recipe;
 import edu.ncsu.csc326.coffee_maker.mapper.InventoryMapper;
@@ -60,7 +64,7 @@ class MakeRecipeControllerTest {
     @BeforeEach
     void setUp () throws Exception {
         recipeRepository.deleteAll();
-        final Query query = entityManager.createNativeQuery( "TRUNCATE TABLE inventory" );
+        final Query query = entityManager.createNativeQuery( "DELETE FROM inventory" );
         query.executeUpdate();
     }
 
@@ -71,11 +75,19 @@ class MakeRecipeControllerTest {
     @Test
     @Transactional
     void testMakeRecipe () throws Exception {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200, 2, 1, 1, 3 );
+        final List<Ingredient> recipeIngredients = List.of( new Ingredient( 1L, "Coffee", 1 ),
+                new Ingredient( 2L, "Vanilla", 1 ) );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Mocha", 200, recipeIngredients );
         Recipe recipe = RecipeMapper.mapToRecipe( recipeDto );
         recipe = recipeRepository.save( recipe );
 
-        final InventoryDto inventoryDto = new InventoryDto( 1L, 4, 10, 15, 20 );
+        final HashMap<String, Integer> inventoryIngredients = new HashMap<>();
+        inventoryIngredients.put( "Coffee", 5 );
+        inventoryIngredients.put( "Milk", 9 );
+        inventoryIngredients.put( "Sugar", 14 );
+        inventoryIngredients.put( "Vanilla", 2 );
+
+        final InventoryDto inventoryDto = new InventoryDto( 1L, inventoryIngredients );
         Inventory inventory = InventoryMapper.mapToInventory( inventoryDto );
         inventory = inventoryRepository.save( inventory );
 
@@ -103,5 +115,4 @@ class MakeRecipeControllerTest {
                 .content( TestUtils.asJsonString( recipeDto.getPrice() ) ).accept( MediaType.APPLICATION_JSON ) )
                 .andExpect( status().isBadRequest() ).andExpect( jsonPath( "$" ).value( 200 ) );
     }
-
 }

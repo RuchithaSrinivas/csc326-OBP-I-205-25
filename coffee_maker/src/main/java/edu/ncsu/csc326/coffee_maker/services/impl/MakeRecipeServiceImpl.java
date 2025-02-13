@@ -1,16 +1,21 @@
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.entity.Inventory;
 import edu.ncsu.csc326.coffee_maker.entity.Recipe;
-import edu.ncsu.csc326.coffee_maker.mapper.InventoryMapper;
 import edu.ncsu.csc326.coffee_maker.mapper.RecipeMapper;
 import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
 import edu.ncsu.csc326.coffee_maker.services.MakeRecipeService;
+import jakarta.transaction.Transactional;
 
 /**
  * Implementation of the MakeRecipeService interface.
@@ -33,17 +38,34 @@ public class MakeRecipeServiceImpl implements MakeRecipeService {
      * @return updated inventory
      */
     @Override
+    @Transactional
     public boolean makeRecipe ( final InventoryDto inventoryDto, final RecipeDto recipeDto ) {
-        final Inventory inventory = InventoryMapper.mapToInventory( inventoryDto );
+        final Inventory inventory = inventoryRepository.findById( inventoryDto.getId() ).orElse( null );
+        if ( inventory == null ) {
+            return false; // Inventory not found
+        }
+
         final Recipe recipe = RecipeMapper.mapToRecipe( recipeDto );
 
         if ( enoughIngredients( inventory, recipe ) ) {
-            inventory.setCoffee( inventory.getCoffee() - recipe.getCoffee() );
-            inventory.setMilk( inventory.getMilk() - recipe.getMilk() );
-            inventory.setSugar( inventory.getSugar() - recipe.getSugar() );
-            inventory.setChocolate( inventory.getChocolate() - recipe.getChocolate() );
+            final Map<String, Integer> inventoryIngredients = new HashMap<>( inventory.getIngredients() );
+            final List<Ingredient> recipeIngredients = recipe.getIngredients();
 
-            inventoryRepository.save( inventory );
+            for ( final Ingredient ingredient : recipeIngredients ) {
+                final String ingredientName = ingredient.getName();
+                final int requiredAmount = ingredient.getAmount();
+                final int currentAmount = inventoryIngredients.get( ingredientName );
+
+                // Ensure subtraction is correct
+                final int newAmount = currentAmount - requiredAmount;
+                inventoryIngredients.put( ingredientName, newAmount );
+
+            }
+
+            // Explicitly update the inventory object
+            inventory.setIngredients( inventoryIngredients );
+            inventoryRepository.save( inventory ); // Ensure persistence
+
             return true;
         }
 
@@ -60,20 +82,18 @@ public class MakeRecipeServiceImpl implements MakeRecipeService {
      * @return true if enough ingredients to make the beverage
      */
     private boolean enoughIngredients ( final Inventory inventory, final Recipe recipe ) {
-        boolean isEnough = true;
-        if ( inventory.getCoffee() < recipe.getCoffee() ) {
-            isEnough = false;
+        final Map<String, Integer> inventoryIngredients = inventory.getIngredients();
+        final List<Ingredient> recipeIngredients = recipe.getIngredients();
+
+        for ( final Ingredient ingredient : recipeIngredients ) {
+            final String ingredientName = ingredient.getName();
+            final int requiredAmount = ingredient.getAmount();
+            if ( !inventoryIngredients.containsKey( ingredientName )
+                    || inventoryIngredients.get( ingredientName ) < requiredAmount ) {
+                return false;
+            }
         }
-        if ( inventory.getMilk() < recipe.getMilk() ) {
-            isEnough = false;
-        }
-        if ( inventory.getSugar() < recipe.getSugar() ) {
-            isEnough = false;
-        }
-        if ( inventory.getChocolate() < recipe.getChocolate() ) {
-            isEnough = false;
-        }
-        return isEnough;
+        return true;
     }
 
 }

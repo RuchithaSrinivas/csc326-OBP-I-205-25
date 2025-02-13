@@ -1,14 +1,15 @@
 
 package edu.ncsu.csc326.coffee_maker.services.impl;
 
-import java.util.List;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.entity.Inventory;
-import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.coffee_maker.mapper.InventoryMapper;
 import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
 import edu.ncsu.csc326.coffee_maker.services.InventoryService;
@@ -30,9 +31,10 @@ public class InventoryServiceImpl implements InventoryService {
 	 */
 	@Override
 	public InventoryDto createInventory(InventoryDto inventoryDto) {
-		Inventory inventory = InventoryMapper.mapToInventory(inventoryDto);
-		Inventory savedInventory = inventoryRepository.save(inventory);
-		return InventoryMapper.mapToInventoryDto(savedInventory);
+		validateInventory(inventoryDto);
+        Inventory inventory = InventoryMapper.mapToInventory(inventoryDto);
+        inventory = inventoryRepository.save(inventory);
+        return InventoryMapper.mapToInventoryDto(inventory);
 	}
 
 	/**
@@ -41,18 +43,16 @@ public class InventoryServiceImpl implements InventoryService {
 	 */
 	@Override
 	public InventoryDto getInventory() {
-		List<Inventory> inventory = inventoryRepository.findAll();
-		if (inventory.size() == 0) {
-			InventoryDto newInventoryDto = new InventoryDto();
-			newInventoryDto.setCoffee(0);
-			newInventoryDto.setMilk(0);
-			newInventoryDto.setSugar(0);
-			newInventoryDto.setChocolate(0);
-			
-			InventoryDto savedInventoryDto = createInventory(newInventoryDto);
-			return savedInventoryDto;
-		}
-		return InventoryMapper.mapToInventoryDto(inventory.get(0));
+		Inventory inventory = inventoryRepository.findAll()
+	            .stream()
+	            .findFirst()
+	            .orElseGet(() -> {
+	                Inventory newInventory = new Inventory();
+	                newInventory.setIngredients(new HashMap<>());
+	                return inventoryRepository.save(newInventory);
+	            });
+	        
+	        return InventoryMapper.mapToInventoryDto(inventory);
 	}
 
 	/**
@@ -62,19 +62,44 @@ public class InventoryServiceImpl implements InventoryService {
 	 */
 	@Override
 	public InventoryDto updateInventory(InventoryDto inventoryDto) {
-		Inventory inventory = inventoryRepository.findById(1L).orElseThrow(
-				() -> new ResourceNotFoundException("Inventory does not exist with id of " + inventoryDto.getId()) 
-		);
-				
-		inventory.setCoffee(inventoryDto.getCoffee());
-		inventory.setMilk(inventoryDto.getMilk());
-		inventory.setSugar(inventoryDto.getSugar());
-		inventory.setChocolate(inventoryDto.getChocolate());
-		
-		Inventory savedInventory = inventoryRepository.save(inventory);
-		
-		return InventoryMapper.mapToInventoryDto(savedInventory);
+        validateInventory(inventoryDto);
+        
+        Inventory currentInventory = inventoryRepository.findAll()
+            .stream()
+            .findFirst()
+            .orElseGet(() -> new Inventory());
+        
+        Map<String, Integer> updatedIngredients = new HashMap<>(currentInventory.getIngredients());
+        
+        for (Map.Entry<String, Integer> entry : inventoryDto.getIngredients().entrySet()) {
+            String ingredient = entry.getKey();
+            Integer addAmount = entry.getValue();
+
+            updatedIngredients.put(ingredient, addAmount);
+        }
+        
+        currentInventory.setIngredients(updatedIngredients);
+        currentInventory = inventoryRepository.save(currentInventory);
+        
+        return InventoryMapper.mapToInventoryDto(currentInventory);
 	}
+	
+	/**
+	 * Validates an inventory DTO to ensure it and its ingredients meet required criteria.
+	 * 
+	 * @param inventoryDto the inventory DTO to validate
+	 * @throws IllegalArgumentException if the inventory or its ingredients are null, or if any ingredient quantity is null or non-positive
+	 */
+	private void validateInventory(InventoryDto inventoryDto) {
+		if (inventoryDto == null || inventoryDto.getIngredients() == null) {
+			throw new IllegalArgumentException("Inventory and ingredients cannot be null");
+		}
 
-
+		for (Map.Entry<String, Integer> entry : inventoryDto.getIngredients().entrySet()) {
+			if (entry.getValue() == null || entry.getValue() <= 0) {
+				throw new IllegalArgumentException(
+						"Invalid quantity for ingredient " + entry.getKey() + ". Must be a positive integer.");
+			}
+		}
+	}
 }
