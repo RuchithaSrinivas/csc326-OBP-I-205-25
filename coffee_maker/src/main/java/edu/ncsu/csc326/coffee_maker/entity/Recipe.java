@@ -1,9 +1,16 @@
 package edu.ncsu.csc326.coffee_maker.entity;
 
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /**
@@ -17,7 +24,7 @@ public class Recipe {
     /** Recipe id */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long    id;
+    private Long id;
 
     /** Recipe name */
     private String name;
@@ -25,41 +32,39 @@ public class Recipe {
     /** Recipe price */
     private Integer price;
 
-    /** Amount coffee */
-    private Integer coffee;
 
-    /** Amount milk */
-    private Integer milk;
+    /** List of ingredients */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<Ingredient> ingredients;
 
-    /** Amount sugar */
-    private Integer sugar;
+	/**
+	 * Sets value an fills up list of ingredients
+	 * @param ingredients the ingredients to set
+	 */
+	public void setIngredients(List<Ingredient> ingredients) {
+		this.ingredients = ingredients;
+	}
 
-    /** Amount chocolate */
-    private Integer chocolate;
-    
-    /**
+	/**
      * Creates a default recipe for the coffee maker.
      */
-    public Recipe () {
+    public Recipe() {
         this.name = "";
+        this.ingredients = new ArrayList<>();
     }
-    
+
     /**
-     * Creates a recipe from all the fields
+     * Creates a recipe from all the fields.
      */
-    public Recipe(Long id, String name, Integer price, Integer coffee, Integer milk, Integer sugar, Integer chocolate) {
-    	this.id = id;
-    	this.name = name;
-    	this.price = price;
-    	this.coffee = coffee;
-    	this.milk = milk;
-    	this.sugar = sugar;
-    	this.chocolate = chocolate;
+    public Recipe(Long id, String name, Integer price, List<Ingredient> ingredients) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.ingredients = ingredients;
     }
 
     /**
      * Get the ID of the Recipe
-     *
      * @return the ID
      */
     public Long getId() {
@@ -68,127 +73,65 @@ public class Recipe {
 
     /**
      * Set the ID of the Recipe (Used by Hibernate)
-     *
-     * @param id
-     *            the ID
      */
-    @SuppressWarnings ( "unused" )
-    private void setId ( final Long id ) {
+    private void setId(final Long id) {
         this.id = id;
     }
 
     /**
-     * Returns amount of chocolate in the recipe.
-     *
-     * @return Returns the amtChocolate.
-     */
-    public Integer getChocolate () {
-        return chocolate;
-    }
-
-    /**
-     * Sets the amount of chocolate in the recipe.
-     *
-     * @param chocolate
-     *            The amtChocolate to set.
-     */
-    public void setChocolate ( final Integer chocolate ) {
-        this.chocolate = chocolate;
-    }
-
-    /**
-     * Returns amount of coffee in the recipe.
-     *
-     * @return Returns the amtCoffee.
-     */
-    public Integer getCoffee () {
-        return coffee;
-    }
-
-    /**
-     * Sets the amount of coffee in the recipe.
-     *
-     * @param coffee
-     *            The amtCoffee to set.
-     */
-    public void setCoffee ( final Integer coffee ) {
-        this.coffee = coffee;
-    }
-
-    /**
-     * Returns amount of milk in the recipe.
-     *
-     * @return Returns the amtMilk.
-     */
-    public Integer getMilk () {
-        return milk;
-    }
-
-    /**
-     * Sets the amount of milk in the recipe.
-     *
-     * @param milk
-     *            The amtMilk to set.
-     */
-    public void setMilk ( final Integer milk ) {
-        this.milk = milk;
-    }
-
-    /**
-     * Returns amount of sugar in the recipe.
-     *
-     * @return Returns the amtSugar.
-     */
-    public Integer getSugar () {
-        return sugar;
-    }
-
-    /**
-     * Sets the amount of sugar in the recipe.
-     *
-     * @param sugar
-     *            The amtSugar to set.
-     */
-    public void setSugar ( final Integer sugar ) {
-        this.sugar = sugar;
-    }
-
-    /**
      * Returns name of the recipe.
-     *
-     * @return Returns the name.
+     * @return the name
      */
-    public String getName () {
+    public String getName() {
         return name;
     }
 
     /**
      * Sets the recipe name.
-     *
-     * @param name
-     *            The name to set.
      */
-    public void setName ( final String name ) {
+    public void setName(final String name) {
         this.name = name;
     }
 
     /**
      * Returns the price of the recipe.
-     *
-     * @return Returns the price.
+     * @return the price
      */
-    public Integer getPrice () {
+    public Integer getPrice() {
         return price;
     }
 
     /**
      * Sets the recipe price.
      *
-     * @param price
-     *            The price to set.
+     * @return Returns the name.
      */
-    public void setPrice ( final Integer price ) {
+    public void setPrice(final Integer price) {
         this.price = price;
     }
 
+    /**
+     * Returns the list of ingredients.
+     * @return the ingredients
+     */
+    public List<Ingredient> getIngredients() {
+        return ingredients;
+    }
+    
+    /**
+     * Updates the list of ingredients.
+     * Not to be confused with "setIngredients"
+     * @param ingredients - the list of ingredients
+     */
+    public void updateIngredients(List<Ingredient> ingredients) {
+    	this.ingredients = ingredients;
+    }
+
+    /**
+     * Adds an ingredient to the recipe.
+     * @param ingredient the ingredient to add
+     */
+    public void addIngredient(Ingredient ingredient) {
+        this.ingredients.add(ingredient);
+    }
 }

@@ -1,6 +1,7 @@
 package edu.ncsu.csc326.coffee_maker.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,8 +36,8 @@ public class InventoryController {
      */
 	@GetMapping
 	public ResponseEntity<InventoryDto> getInventory() {
-		InventoryDto inventoryDto = inventoryService.getInventory();
-		return ResponseEntity.ok(inventoryDto);
+		InventoryDto inventory = inventoryService.getInventory();
+		return ResponseEntity.ok(inventory);
 	}
 	
 	/**
@@ -47,9 +48,23 @@ public class InventoryController {
      * @return response to the request
 	 */
 	@PutMapping
-	public ResponseEntity<InventoryDto> updateInventory(@RequestBody InventoryDto inventoryDto) {
-		InventoryDto savedInventoryDto = inventoryService.updateInventory(inventoryDto);
-		return ResponseEntity.ok(savedInventoryDto);
+	public ResponseEntity<?> updateInventory(@RequestBody InventoryDto inventoryDto) {
+		for (Integer quantity : inventoryDto.getIngredients().values()) {
+            if (quantity == null || quantity <= 0) {
+                return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body("All ingredient quantities must be positive integers");
+            }
+        }
+        
+        try {
+            InventoryDto updatedInventory = inventoryService.updateInventory(inventoryDto);
+            return ResponseEntity.ok(updatedInventory);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(e.getMessage());
+        }
 	}
 
 }

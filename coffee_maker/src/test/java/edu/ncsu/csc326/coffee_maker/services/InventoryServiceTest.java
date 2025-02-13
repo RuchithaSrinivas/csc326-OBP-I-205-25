@@ -3,6 +3,8 @@ package edu.ncsu.csc326.coffee_maker.services;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.HashMap;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.Query;
 
 /**
  * Tests InventoryServiceImpl.
@@ -35,8 +36,10 @@ public class InventoryServiceTest {
 	 */
 	@BeforeEach
 	public void setUp() throws Exception {
-		Query query = entityManager.createNativeQuery("TRUNCATE TABLE inventory");
-		query.executeUpdate();
+		entityManager.createNativeQuery("DELETE FROM recipes_ingredients").executeUpdate();
+		entityManager.createNativeQuery("DELETE FROM ingredients").executeUpdate();
+		entityManager.createNativeQuery("DELETE FROM inventory").executeUpdate();
+		entityManager.createNativeQuery("ALTER TABLE inventory AUTO_INCREMENT = 1").executeUpdate();
 	}
 	
 	/**
@@ -45,16 +48,22 @@ public class InventoryServiceTest {
 	@Test
 	@Transactional
 	public void testCreateInventory() {
-		InventoryDto inventoryDto = new InventoryDto(1L, 5, 9, 14, 23);
-		
-		InventoryDto createdInventoryDto = inventoryService.createInventory(inventoryDto);
-		//Check contents of returned InventoryDto
-		assertAll("InventoryDto contents",
-				() -> assertEquals(1L, createdInventoryDto.getId()),
-				() -> assertEquals(5, createdInventoryDto.getCoffee()),
-				() -> assertEquals(9, createdInventoryDto.getMilk()),
-				() -> assertEquals(14, createdInventoryDto.getSugar()),
-				() -> assertEquals(23, createdInventoryDto.getChocolate()));
+		HashMap<String, Integer> ingredients = new HashMap<>();
+        ingredients.put("Coffee", 5);
+        ingredients.put("Milk", 9);
+        ingredients.put("Sugar", 14);
+        ingredients.put("Chocolate", 23);
+        
+        InventoryDto inventoryDto = new InventoryDto(1L, ingredients);
+        InventoryDto createdInventoryDto = inventoryService.createInventory(inventoryDto);
+        
+        assertAll("InventoryDto contents",
+                () -> assertEquals(1L, createdInventoryDto.getId()),
+                () -> assertEquals(4, createdInventoryDto.getIngredients().size()),
+                () -> assertEquals(5, createdInventoryDto.getIngredients().get("Coffee")),
+                () -> assertEquals(9, createdInventoryDto.getIngredients().get("Milk")),
+                () -> assertEquals(14, createdInventoryDto.getIngredients().get("Sugar")),
+                () -> assertEquals(23, createdInventoryDto.getIngredients().get("Chocolate")));
 	}
 	
 	/**
@@ -63,19 +72,31 @@ public class InventoryServiceTest {
 	@Test
 	@Transactional
 	public void testUpdateInventory() {
-		InventoryDto inventoryDto = inventoryService.getInventory();
-		
-		inventoryDto.setCoffee(35);
-		inventoryDto.setMilk(17);
-		inventoryDto.setSugar(12);
-		inventoryDto.setChocolate(14);
-		
-		InventoryDto updatedInventoryDto = inventoryService.updateInventory(inventoryDto);
-		assertAll("InventoryDto contents",
-				() -> assertEquals(1L, updatedInventoryDto.getId()),
-				() -> assertEquals(35, updatedInventoryDto.getCoffee()),
-				() -> assertEquals(17, updatedInventoryDto.getMilk()),
-				() -> assertEquals(12, updatedInventoryDto.getSugar()),
-				() -> assertEquals(14, updatedInventoryDto.getChocolate()));
+		HashMap<String, Integer> initialIngredients = new HashMap<>();
+        initialIngredients.put("Coffee", 5);
+        initialIngredients.put("Milk", 5);
+        initialIngredients.put("Sugar", 5);
+        initialIngredients.put("Chocolate", 5);
+        
+        InventoryDto initialInventory = new InventoryDto(1L, initialIngredients);
+        inventoryService.createInventory(initialInventory);
+        
+        InventoryDto inventoryDto = inventoryService.getInventory();
+        HashMap<String, Integer> updatedIngredients = new HashMap<>();
+        updatedIngredients.put("Coffee", 35);
+        updatedIngredients.put("Milk", 17);
+        updatedIngredients.put("Sugar", 12);
+        updatedIngredients.put("Chocolate", 14);
+        
+        inventoryDto.setIngredients(updatedIngredients);
+        InventoryDto updatedInventoryDto = inventoryService.updateInventory(inventoryDto);
+        
+        assertAll("InventoryDto contents",
+                () -> assertEquals(1L, updatedInventoryDto.getId()),
+                () -> assertEquals(4, updatedInventoryDto.getIngredients().size()),
+		        () -> assertEquals(35, updatedInventoryDto.getIngredients().get("Coffee")),
+		        () -> assertEquals(17, updatedInventoryDto.getIngredients().get("Milk")),
+		        () -> assertEquals(12, updatedInventoryDto.getIngredients().get("Sugar")),
+		        () -> assertEquals(14, updatedInventoryDto.getIngredients().get("Chocolate")));
 	}
 }

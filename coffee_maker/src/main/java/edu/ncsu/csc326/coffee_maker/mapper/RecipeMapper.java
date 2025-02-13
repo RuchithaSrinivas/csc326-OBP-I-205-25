@@ -1,5 +1,7 @@
 package edu.ncsu.csc326.coffee_maker.mapper;
 
+import java.util.ArrayList;
+
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 import edu.ncsu.csc326.coffee_maker.entity.Recipe;
 
@@ -14,16 +16,16 @@ public class RecipeMapper {
 	 * @return RecipeDto object
 	 */
 	public static RecipeDto mapToRecipeDto(Recipe recipe) {
-		return new RecipeDto (
+		RecipeDto r = new RecipeDto (
 				recipe.getId(),
 				recipe.getName(),
 				recipe.getPrice(),
-				recipe.getCoffee(),
-				recipe.getMilk(),
-				recipe.getSugar(),
-				recipe.getChocolate()
+				new ArrayList<>()
 		);
-				
+		for (int i = 0; i < recipe.getIngredients().size(); i++) {
+			r.addIngredient(recipe.getIngredients().get(i));
+		}
+		return r;				
 	}
 
 	/**
@@ -32,15 +34,16 @@ public class RecipeMapper {
 	 * @return Recipe entity
 	 */
 	public static Recipe mapToRecipe(RecipeDto recipeDto) {
-		return new Recipe (
+		Recipe r = new Recipe (
 				recipeDto.getId(),
 				recipeDto.getName(),
 				recipeDto.getPrice(),
-				recipeDto.getCoffee(),
-				recipeDto.getMilk(),
-				recipeDto.getSugar(),
-				recipeDto.getChocolate()
+				new ArrayList<>()
 		);
+		for (int i = 0; i < recipeDto.getIngredients().size(); i++) {
+			r.addIngredient(recipeDto.getIngredients().get(i));
+		}
+		return r;
 	}
 	
 }

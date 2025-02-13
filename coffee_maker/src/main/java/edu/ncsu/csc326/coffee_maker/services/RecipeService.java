@@ -2,6 +2,7 @@ package edu.ncsu.csc326.coffee_maker.services;
 
 import java.util.List;
 
+import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
 
 /**
@@ -60,5 +61,37 @@ public interface RecipeService {
 	 * @throws ResourceNotFoundException if the recipe doesn't exist
 	 */
 	void deleteRecipe(Long recipeId);
+	
+	/**
+	 * Adds new ingredients to the specified recipe.
+	 * 
+	 * @param recipeId id of the recipe to which ingredients should be added.
+	 * @param newIngredients list of ingredients to add.
+	 * @return updated recipe DTO with the new ingredients.
+	 * @throws ResourceNotFoundException if the recipe does not exist.
+	 * @throws IllegalArgumentException if more than 2 ingredients are added or if an ingredient has an invalid unit.
+	 */
+	RecipeDto addIngredientsToRecipe(Long recipeId, List<IngredientDto> newIngredients);
+	
+	/**
+	 * Deletes an ingredient from the specified recipe.
+	 * 
+	 * @param recipeId id of the recipe from which the ingredient should be removed.
+	 * @param ingredientId idd of the ingredient to be deleted.
+	 * @throws ResourceNotFoundException if the recipe does not exist.
+	 */
+	void deleteIngredient(Long recipeId, Long ingredientId);
+	
+	/**
+	 * Updates the quantity of an ingredient in a recipe.
+	 * 
+	 * @param recipeId id of the recipe in which the ingredient quantity should be updated.
+	 * @param ingredientId id of the ingredient whose quantity needs to be updated.
+	 * @param newQuantity updated quantity of the ingredient.
+	 * @return updated recipe DTO with the modified ingredient quantity.
+	 * @throws ResourceNotFoundException if the recipe does not exist.
+	 * @throws IllegalArgumentException if the new quantity is not a positive integer.
+	 */
+	RecipeDto updateIngredientQuantity(Long recipeId, Long ingredientId, int newQuantity);
 
 }
