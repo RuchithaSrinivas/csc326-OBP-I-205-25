@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.ncsu.csc326.coffee_maker.dto.RecipeDto;
+import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.coffee_maker.repositories.RecipeRepository;
 
@@ -51,21 +53,36 @@ public class RecipeServiceTest {
     @Test
     @Transactional
     public void testCreateRecipe () {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+    	List<Ingredient> ingredients = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+    	
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, ingredients );
         final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
 
         assertAll( "Recipe contents", () -> assertTrue( savedRecipe.getId() >= 1L ),
                 () -> assertEquals( "Coffee", savedRecipe.getName() ), () -> assertEquals( 50, savedRecipe.getPrice() ),
-                () -> assertEquals( 2, savedRecipe.getCoffee() ), () -> assertEquals( 1, savedRecipe.getMilk() ),
-                () -> assertEquals( 1, savedRecipe.getSugar() ), () -> assertEquals( 0, savedRecipe.getChocolate() ) );
+                () -> assertEquals(2, savedRecipe.getIngredients().size()),
+                () -> assertEquals("Espresso", savedRecipe.getIngredients().get(0).getName()),
+                () -> assertEquals(3, savedRecipe.getIngredients().get(0).getAmount()),
+                () -> assertEquals("Vanilla", savedRecipe.getIngredients().get(1).getName()),
+                () -> assertEquals(3, savedRecipe.getIngredients().get(1).getAmount()) );
 
         final RecipeDto retrievedRecipe = recipeService.getRecipeById( savedRecipe.getId() );
         assertAll( "Recipe contents", () -> assertEquals( savedRecipe.getId(), retrievedRecipe.getId() ),
                 () -> assertEquals( "Coffee", retrievedRecipe.getName() ),
                 () -> assertEquals( 50, retrievedRecipe.getPrice() ),
-                () -> assertEquals( 2, retrievedRecipe.getCoffee() ),
-                () -> assertEquals( 1, retrievedRecipe.getMilk() ), () -> assertEquals( 1, retrievedRecipe.getSugar() ),
-                () -> assertEquals( 0, retrievedRecipe.getChocolate() ) );
+                () -> assertEquals(2, savedRecipe.getIngredients().size()),
+                () -> assertEquals("Espresso", savedRecipe.getIngredients().get(0).getName()),
+                () -> assertEquals(3, savedRecipe.getIngredients().get(0).getAmount()),
+                () -> assertEquals("Vanilla", savedRecipe.getIngredients().get(1).getName()),
+                () -> assertEquals(3, savedRecipe.getIngredients().get(1).getAmount()) );
+        
+        List<Ingredient> invalidEmpty = new ArrayList<>();;
+        final RecipeDto recipeDto1 = new RecipeDto( 0L, "Latte", 150, invalidEmpty );
+        assertThrows(IllegalArgumentException.class,
+                ()->{
+                	recipeService.createRecipe( recipeDto1 );
+                });
+
     }
 
     /**
@@ -74,7 +91,9 @@ public class RecipeServiceTest {
      */
     @Test
     public void testGetRecipeById () {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+    	List<Ingredient> ingredients = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, ingredients );
         final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
 
         assertTrue( savedRecipe.getId() >= 1L );
@@ -86,7 +105,9 @@ public class RecipeServiceTest {
      */
     @Test
     public void testGetRecipeByName () {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+    	List<Ingredient> ingredients = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, ingredients );
         final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
 
         assertEquals( "Coffee", savedRecipe.getName() );
@@ -98,7 +119,9 @@ public class RecipeServiceTest {
      */
     @Test
     public void testIsDuplicateName () {
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+    	List<Ingredient> ingredients = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, ingredients );
         recipeService.createRecipe( recipeDto );
 
         assertTrue( recipeService.isDuplicateName( "Coffee" ) );
@@ -111,9 +134,13 @@ public class RecipeServiceTest {
      */
     @Test
     public void testGetAllRecipes () {
-        final RecipeDto recipe1 = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
-        final RecipeDto recipe2 = new RecipeDto( 0L, "Latte", 40, 1, 2, 5, 0 );
-        final RecipeDto recipe3 = new RecipeDto( 0L, "Frappe", 60, 3, 4, 6, 3 );
+    	List<Ingredient> ingredients1 = List.of(new Ingredient(1L, "Coffee", 1), new Ingredient(2L, "Milk", 1));
+        List<Ingredient> ingredients2 = List.of(new Ingredient(3L, "Sugar", 2), new Ingredient(4L, "Chocolate", 2));
+        List<Ingredient> ingredients3 = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+        
+        final RecipeDto recipe1 = new RecipeDto( 0L, "Coffee", 50, ingredients1 );
+        final RecipeDto recipe2 = new RecipeDto( 0L, "Latte", 40, ingredients2 );
+        final RecipeDto recipe3 = new RecipeDto( 0L, "Frappe", 60, ingredients3 );
 
         // im not saving anythign as just checking the list is good for this
         // test
@@ -136,27 +163,34 @@ public class RecipeServiceTest {
                         allRecipes.stream().anyMatch( r -> r.getName().equals( "Frappe" ) && r.getPrice() == 60 ) ) );
 
     }
-
+    
+    
     /**
      * Test method for
      * {@link edu.ncsu.csc326.coffee_maker.services.RecipeService#updateRecipe(java.lang.Long, edu.ncsu.csc326.coffee_maker.dto.RecipeDto)}.
      */
     @Test
     public void testUpdateRecipe () {
-        final RecipeDto recipe1 = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+    	List<Ingredient> ingredients1 = List.of(new Ingredient(1L, "Coffee", 1), new Ingredient(2L, "Milk", 1));
+        List<Ingredient> ingredients2 = List.of(new Ingredient(3L, "Sugar", 2), new Ingredient(4L, "Chocolate", 2));
+        
+        final RecipeDto recipe1 = new RecipeDto( 0L, "Coffee", 50, ingredients1 );
         final RecipeDto savedRecipe1 = recipeService.createRecipe( recipe1 );
 
-        final RecipeDto recipe2 = new RecipeDto( 0L, "Latte", 40, 1, 2, 5, 0 );
-        final RecipeDto savedRecipe2 = recipeService.createRecipe( recipe2 );
+        final RecipeDto recipe2 = new RecipeDto( 0L, "Latte", 40, ingredients2 );
+//        final RecipeDto savedRecipe2 = recipeService.createRecipe( recipe2 );
 
-        recipeService.updateRecipe( savedRecipe1.getId(), savedRecipe2 );
+        RecipeDto updatedRecipe = recipeService.updateRecipe( savedRecipe1.getId(), recipe2 );
 
         // checking that recipe1 was update with information fo recipe2
-        assertAll( "Recipe contents", () -> assertTrue( savedRecipe1.getId() >= 1L ),
-                () -> assertEquals( "Coffee", savedRecipe1.getName() ),
-                () -> assertEquals( 50, savedRecipe1.getPrice() ), () -> assertEquals( 2, savedRecipe1.getCoffee() ),
-                () -> assertEquals( 1, savedRecipe1.getMilk() ), () -> assertEquals( 1, savedRecipe1.getSugar() ),
-                () -> assertEquals( 0, savedRecipe1.getChocolate() ) );
+        assertAll( "Recipe contents", () -> assertTrue( updatedRecipe.getId() >= 1L ),
+                () -> assertEquals( "Latte", updatedRecipe.getName() ),
+                () -> assertEquals( 40, updatedRecipe.getPrice() ),
+                () -> assertEquals(2, updatedRecipe.getIngredients().size()),
+                () -> assertEquals("Sugar", updatedRecipe.getIngredients().get(0).getName()),
+                () -> assertEquals(2, updatedRecipe.getIngredients().get(0).getAmount()),
+                () -> assertEquals("Chocolate", updatedRecipe.getIngredients().get(1).getName()),
+                () -> assertEquals(2, updatedRecipe.getIngredients().get(1).getAmount()) );
     }
 
     /**
@@ -165,9 +199,11 @@ public class RecipeServiceTest {
      */
     @Test
     public void testDeleteRecipe () {
+        List<Ingredient> ingredients = List.of(new Ingredient(5L, "Espresso", 3), new Ingredient(6L, "Vanilla", 3));
+
         // the way i want to test this is by calling delete again after
         // performing delete so i know if it was deleted in the first try or not
-        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, 2, 1, 1, 0 );
+        final RecipeDto recipeDto = new RecipeDto( 0L, "Coffee", 50, ingredients );
         final RecipeDto savedRecipe = recipeService.createRecipe( recipeDto );
 
         recipeService.deleteRecipe( savedRecipe.getId() );
