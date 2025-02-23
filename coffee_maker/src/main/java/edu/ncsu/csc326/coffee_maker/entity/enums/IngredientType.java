@@ -1,4 +1,4 @@
-package edu.ncsu.csc326.coffee_maker.enums;
+package edu.ncsu.csc326.coffee_maker.entity.enums;
 
 /**
  * Enum representing the different types of ingredients available.

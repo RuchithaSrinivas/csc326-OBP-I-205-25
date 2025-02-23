@@ -1,6 +1,8 @@
 package edu.ncsu.csc326.coffee_maker.services;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
+import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
+import jakarta.transaction.Transactional;
 
 /**
  * Test class for IngredientService. This class contains unit tests to validate
@@ -21,13 +25,16 @@ public class IngredientServiceTest {
 
     @Autowired
     private IngredientService ingredientService;
+    
+    @Autowired
+    private InventoryService inventoryService;
 
     /**
      * Setup method to initialize test cases before each execution.
      */
     @BeforeEach
     public void setUp () {
-        // Reset the state for IngredientService if necessary
+    	ingredientService.deleteAllIngredients();
     }
 
     /**
@@ -49,6 +56,7 @@ public class IngredientServiceTest {
      * Test case to verify that an ingredient can be deleted successfully.
      */
     @Test
+    @Transactional
     public void testDeleteIngredient () {
         final IngredientDto ingredientDto = new IngredientDto( "Pepper", 50 );
         final IngredientDto createdIngredient = ingredientService.createIngredient( ingredientDto );
@@ -130,4 +138,33 @@ public class IngredientServiceTest {
     public void testGetIngredientByIdNotFound () {
         assertThrows( ResourceNotFoundException.class, () -> ingredientService.getIngredientById( 999L ) );
     }
+    
+    /**
+     * Test for ingredient-inventory sync
+     */
+    @Test
+    @Transactional
+    public void testCreateIngredientUpdatesInventory() {
+        IngredientDto ingredientDto = new IngredientDto("Coffee", 50);
+        ingredientService.createIngredient(ingredientDto);
+        
+        InventoryDto inventory = inventoryService.getInventory();
+        assertEquals(50, inventory.getIngredients().get("Coffee"));
+    }
+    
+    /**
+     * Test for deletion sync
+     */
+    @Test
+    @Transactional
+    public void testDeleteIngredientUpdatesInventory() {
+        IngredientDto ingredientDto = new IngredientDto("Coffee", 50);
+        IngredientDto createdIngredient = ingredientService.createIngredient(ingredientDto);
+        
+        ingredientService.deleteIngredient(createdIngredient.getId());
+        
+        InventoryDto inventory = inventoryService.getInventory();
+        assertNull(inventory.getIngredients().get("Coffee"));
+    }
+
 }

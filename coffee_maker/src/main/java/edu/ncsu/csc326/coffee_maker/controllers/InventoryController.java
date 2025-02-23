@@ -49,22 +49,14 @@ public class InventoryController {
 	 */
 	@PutMapping
 	public ResponseEntity<?> updateInventory(@RequestBody InventoryDto inventoryDto) {
-		for (Integer quantity : inventoryDto.getIngredients().values()) {
-            if (quantity == null || quantity <= 0) {
-                return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body("All ingredient quantities must be positive integers");
-            }
-        }
-        
-        try {
-            InventoryDto updatedInventory = inventoryService.updateInventory(inventoryDto);
-            return ResponseEntity.ok(updatedInventory);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(e.getMessage());
-        }
+		try {
+	        InventoryDto updatedInventory = inventoryService.updateInventory(inventoryDto);
+	        return ResponseEntity.ok(updatedInventory);
+	    } catch (IllegalArgumentException e) {
+	        return ResponseEntity
+	            .status(HttpStatus.BAD_REQUEST)
+	            .body(e.getMessage());
+	    }
 	}
 
 }
