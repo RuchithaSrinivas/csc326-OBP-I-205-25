@@ -1,79 +1,123 @@
-import React, { useState } from "react";
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { createIngredient } from '../services/IngredientService'
 
 const AddIngredientComponent = () => {
-  return (
-    <div className="w-full">
-      <div className="p-8 max-w-4xl mx-auto bg-white shadow-md rounded-lg">
-        <h1 className="text-lg font-medium mb-2 text-left" >Add Ingredient</h1>
-        <div className="flex gap-8">
-          <IngredientUpdates />
-          <AddIngredientForm />
-        </div>
-      </div>
-    </div>
-  );
-};
+    const [name, setName] = useState("")
+    const [amount, setAmount] = useState("")
+    const navigator = useNavigate()
 
-const IngredientUpdates = () => {
-  return (
-    <div className="w-1/3">
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-lg font-medium">Existing Inventory</h3>
-        <a href="#" className="text-blue-500 hover:underline">See all</a>
-      </div>
-      <ul className="space-y-3">
-        {[
-          { name: "Coffee", time: "Yesterday, 12:49 PM", quantity: "- 20 units" },
-          { name: "Sugar", time: "Yesterday, 12:49 PM", quantity: "- 100 units" },
-          { name: "Whip Cream", time: "Yesterday, 12:49 PM", quantity: "- 10 units" },,
-        ].map((item, index) => (
-          <li key={index} className="p-4 bg-gray-50 rounded-md shadow-sm flex justify-between">
-            <div>
-              <p className="font-medium">{item.name}</p>
-              <p className="text-sm text-gray-500">{item.time}</p>
+    const [errors, setErrors] = useState({
+        general: "",
+        name: "",
+        amount: ""
+    })
+
+    const validateForm = () => {
+        let valid = true
+        const errorsCopy = { ...errors }
+
+        if (!name.trim()) {
+            errorsCopy.name = "Ingredient name is required"
+            valid = false
+        } else {
+            errorsCopy.name = ""
+        }
+
+        // Amount validation
+        const amountNum = Number(amount)
+        if (!amount || amountNum <= 0 || !Number.isInteger(amountNum)) {
+            errorsCopy.amount = "Amount must be a positive integer"
+            valid = false
+        } else {
+            errorsCopy.amount = ""
+        }
+
+        setErrors(errorsCopy)
+        return valid
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+
+        if (validateForm()) {
+            const ingredient = {
+                name: name.trim(),
+                amount: parseInt(amount)
+            }
+
+            try {
+                await createIngredient(ingredient)
+                navigator('/inventory')
+            } catch (error) {
+                console.error('Error adding ingredient:', error)
+                if (error.response?.status === 409) {
+                    setErrors(prev => ({
+                        ...prev,
+                        general: "An ingredient with this name already exists"
+                    }))
+                } else {
+                    setErrors(prev => ({
+                        ...prev,
+                        general: "Failed to add ingredient. Please try again."
+                    }))
+                }
+            }
+        }
+    }
+
+    return (
+        <div className="container">
+            <br /><br />
+            <div className="row">
+                <div className="card col-md-6 offset-md-3">
+                    <h2 className="text-center">Add New Ingredient</h2>
+                    <div className="card-body">
+                        {errors.general && <div className="alert alert-danger">{errors.general}</div>}
+
+                        <form>
+                            <div className="form-group mb-2">
+                                <label className="form-label">Ingredient Name</label>
+                                <input
+                                    type="text"
+                                    placeholder="Enter ingredient name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className={`form-control ${errors.name ? "is-invalid" : ""}`}
+                                />
+                                {errors.name && <div className="invalid-feedback">{errors.name}</div>}
+                            </div>
+
+                            <div className="form-group mb-2">
+                                <label className="form-label">Initial Amount</label>
+                                <input
+                                    type="number"
+                                    placeholder="Enter initial amount"
+                                    value={amount}
+                                    onChange={(e) => setAmount(e.target.value)}
+                                    className={`form-control ${errors.amount ? "is-invalid" : ""}`}
+                                />
+                                {errors.amount && <div className="invalid-feedback">{errors.amount}</div>}
+                            </div>
+
+                            <div className="mt-3">
+                                <button className="btn btn-success me-2" onClick={handleSubmit}>
+                                    Add Ingredient
+                                </button>
+                                <button
+                                    className="btn btn-secondary"
+                                    onClick={() => navigator('/recipes')}
+                                    type="button"
+                                >
+                                    Back to Inventory
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
-            <p className="text-gray-700 font-semibold">{item.quantity}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-};
+        </div>
+    )
+}
 
-const AddIngredientForm = () => {
-  return (
-    <div className="w-2/3 bg-gray-50 p-6 rounded-md shadow-md">
-      <h2 className="text-lg font-medium mb-4">Add an Ingredient</h2>
-      <form>
-        <label className="block mb-2 font-medium">Ingredient</label>
-        <input
-          type="text"
-          placeholder="Name"
-          className="w-full p-2 border rounded-md mb-4"
-        />
-        <label className="block mb-2 font-medium">Quantity</label>
-        <input
-          type="text"
-          placeholder="Units"
-          className="w-full p-2 border rounded-md mb-4"
-        />
-        <button className="w-full bg-blue-600 text-white py-2 rounded-md">Add Ingredient</button>
-      </form>
-    </div>
-  );
-};
-
-const IngredientErrorMessage = ({ onClose }) => {
-  return (
-    <div className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50">
-      <div className="bg-white p-6 rounded-lg shadow-lg text-center">
-        <h2 className="text-xl font-bold text-red-600">Hmm.... ⚠️</h2>
-        <p className="mt-2 text-gray-700">Seems like an invalid input value was entered.</p>
-        <p className="text-gray-700">Please ensure all fields are correctly filled out before adding the ingredient.</p>
-        <button onClick={onClose} className="mt-4 px-4 py-2 bg-gray-300 rounded-md">Return</button>
-      </div>
-    </div>
-  );
-};
-
-export default AddIngredientComponent;
+export default AddIngredientComponent

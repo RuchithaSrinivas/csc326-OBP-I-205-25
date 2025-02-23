@@ -2,6 +2,7 @@ package edu.ncsu.csc326.coffee_maker.services;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
 
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.dto.InventoryDto;
 import jakarta.persistence.EntityManager;
 
@@ -23,6 +25,11 @@ public class InventoryServiceTest {
 	/** Reference to InventoryService (and InventoryServiceImpl). */
 	@Autowired
 	private InventoryService inventoryService;
+	
+	/** Reference to IngredientService (and IngredientServiceImpl). */
+	@Autowired
+    private IngredientService ingredientService;
+
 	
 	/** Reference to EntityManager */
 	@Autowired
@@ -40,6 +47,11 @@ public class InventoryServiceTest {
 		entityManager.createNativeQuery("DELETE FROM ingredients").executeUpdate();
 		entityManager.createNativeQuery("DELETE FROM inventory").executeUpdate();
 		entityManager.createNativeQuery("ALTER TABLE inventory AUTO_INCREMENT = 1").executeUpdate();
+		
+		ingredientService.createIngredient(new IngredientDto("Coffee", 5));
+        ingredientService.createIngredient(new IngredientDto("Milk", 5));
+        ingredientService.createIngredient(new IngredientDto("Sugar", 5));
+        ingredientService.createIngredient(new IngredientDto("Chocolate", 5));
 	}
 	
 	/**
@@ -99,4 +111,36 @@ public class InventoryServiceTest {
 		        () -> assertEquals(12, updatedInventoryDto.getIngredients().get("Sugar")),
 		        () -> assertEquals(14, updatedInventoryDto.getIngredients().get("Chocolate")));
 	}
+	
+	/**
+	 * Test for non-existent ingredient
+	 */
+	@Test
+	@Transactional
+    public void testUpdateInventoryWithNonexistentIngredient() {
+        HashMap<String, Integer> ingredients = new HashMap<>();
+        ingredients.put("NonexistentIngredient", 10);
+        
+        InventoryDto inventoryDto = new InventoryDto(1L, ingredients);
+        
+        assertThrows(IllegalArgumentException.class, () -> {
+            inventoryService.updateInventory(inventoryDto);
+        });
+    }
+	
+	/**
+	 * Test to verify sync
+	 */
+	@Test
+    @Transactional
+    public void testUpdateInventorySyncsWithIngredients() {
+        HashMap<String, Integer> updatedIngredients = new HashMap<>();
+        updatedIngredients.put("Coffee", 35);
+        
+        InventoryDto inventoryDto = new InventoryDto(1L, updatedIngredients);
+        inventoryService.updateInventory(inventoryDto);
+        
+        IngredientDto coffeeIngredient = ingredientService.getIngredientByName("Coffee");
+        assertEquals(35, coffeeIngredient.getAmount());
+    }
 }

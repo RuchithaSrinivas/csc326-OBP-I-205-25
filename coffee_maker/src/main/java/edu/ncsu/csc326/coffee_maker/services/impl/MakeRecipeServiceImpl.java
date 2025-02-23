@@ -42,7 +42,7 @@ public class MakeRecipeServiceImpl implements MakeRecipeService {
     public boolean makeRecipe ( final InventoryDto inventoryDto, final RecipeDto recipeDto ) {
         final Inventory inventory = inventoryRepository.findById( inventoryDto.getId() ).orElse( null );
         if ( inventory == null ) {
-            return false; // Inventory not found
+            return false;
         }
 
         final Recipe recipe = RecipeMapper.mapToRecipe( recipeDto );
@@ -55,8 +55,6 @@ public class MakeRecipeServiceImpl implements MakeRecipeService {
                 final String ingredientName = ingredient.getName();
                 final int requiredAmount = ingredient.getAmount();
                 final int currentAmount = inventoryIngredients.get( ingredientName );
-
-                // Ensure subtraction is correct
                 final int newAmount = currentAmount - requiredAmount;
                 inventoryIngredients.put( ingredientName, newAmount );
 
@@ -64,7 +62,7 @@ public class MakeRecipeServiceImpl implements MakeRecipeService {
 
             // Explicitly update the inventory object
             inventory.setIngredients( inventoryIngredients );
-            inventoryRepository.save( inventory ); // Ensure persistence
+            inventoryRepository.save( inventory );
 
             return true;
         }
