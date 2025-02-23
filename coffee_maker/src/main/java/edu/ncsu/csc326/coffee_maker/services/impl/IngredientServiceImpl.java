@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 
 import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
+import edu.ncsu.csc326.coffee_maker.entity.Inventory;
 import edu.ncsu.csc326.coffee_maker.exception.ResourceNotFoundException;
 import edu.ncsu.csc326.coffee_maker.mapper.IngredientMapper;
 import edu.ncsu.csc326.coffee_maker.repositories.IngredientRepository;
+import edu.ncsu.csc326.coffee_maker.repositories.InventoryRepository;
 import edu.ncsu.csc326.coffee_maker.services.IngredientService;
 
 /**
@@ -27,6 +29,9 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Autowired
     private IngredientRepository ingredientRepository;
+    
+    @Autowired
+    private InventoryRepository inventoryRepository;
 
     /**
      * Creates a new ingredient.
@@ -50,6 +55,14 @@ public class IngredientServiceImpl implements IngredientService {
 
         Ingredient ingredient = new Ingredient( null, ingredientDto.getName(), ingredientDto.getAmount() );
         ingredient = ingredientRepository.save( ingredient );
+        
+        Inventory inventory = inventoryRepository.findAll()
+                .stream()
+                .findFirst()
+                .orElseGet(() -> new Inventory());
+
+		inventory.addIngredient(ingredientDto.getAmount(), ingredientDto.getName());
+		inventoryRepository.save(inventory);
 
         return IngredientMapper.mapToIngredientDto( ingredient );
     }
@@ -91,10 +104,16 @@ public class IngredientServiceImpl implements IngredientService {
      */
     @Override
     public void deleteIngredient ( final Long ingredientId ) {
-        if ( !ingredientRepository.existsById( ingredientId ) ) {
-            throw new IllegalArgumentException( "Ingredient not found with ID: " + ingredientId );
-        }
-        ingredientRepository.deleteById( ingredientId );
+		Ingredient ingredient = ingredientRepository.findById(ingredientId)
+				.orElseThrow(() -> new IllegalArgumentException("Ingredient not found with ID: " + ingredientId));
+
+		Inventory inventory = inventoryRepository.findAll().stream().findFirst()
+				.orElseThrow(() -> new IllegalStateException("No inventory found"));
+
+		inventory.getIngredients().remove(ingredient.getName());
+		inventoryRepository.save(inventory);
+
+		ingredientRepository.deleteById(ingredientId);
     }
 
     /**
