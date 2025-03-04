@@ -17,12 +17,24 @@ import edu.ncsu.csc326.coffee_maker.dto.IngredientDto;
 import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
 import edu.ncsu.csc326.coffee_maker.services.IngredientService;
 
+/**
+ * Ingredient Controller class
+ */
 @CrossOrigin ( "*" )
 @RestController
 @RequestMapping ( "/api/ingredients" )
 public class IngredientController {
 
-    @Autowired
+	/**
+	 * Default constructor
+	 * @param ingredientService instance of IngredientService
+	 */
+    public IngredientController(IngredientService ingredientService) {
+		super();
+		this.ingredientService = ingredientService;
+	}
+
+	@Autowired
     private IngredientService ingredientService;
 
     /**

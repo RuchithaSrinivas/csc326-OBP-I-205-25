@@ -55,6 +55,10 @@ public class Recipe {
 
     /**
      * Creates a recipe from all the fields.
+     * @param id - id of the recipe
+     * @param name - name of the recipe
+     * @param price - price of the recipe
+     * @param ingredients - ingredients needed to make this recipe
      */
     public Recipe(Long id, String name, Integer price, List<Ingredient> ingredients) {
         this.id = id;
@@ -88,13 +92,14 @@ public class Recipe {
 
     /**
      * Sets the recipe name.
+     * @param name - name of the recipe
      */
     public void setName(final String name) {
         this.name = name;
     }
 
     /**
-     * Returns the price of the recipe.
+     * Returns the price of the recipe. 
      * @return the price
      */
     public Integer getPrice() {
@@ -103,8 +108,7 @@ public class Recipe {
 
     /**
      * Sets the recipe price.
-     *
-     * @return Returns the name.
+     * @param price - price of the recipe
      */
     public void setPrice(final Integer price) {
         this.price = price;

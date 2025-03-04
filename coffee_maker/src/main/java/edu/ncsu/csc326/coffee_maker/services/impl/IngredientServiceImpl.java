@@ -27,7 +27,18 @@ import edu.ncsu.csc326.coffee_maker.services.IngredientService;
 @Service
 public class IngredientServiceImpl implements IngredientService {
 
-    @Autowired
+	/**
+	 * Default constructor
+	 * @param ingredientRepository - the ingredient repository
+	 * @param inventoryRepository - the inventory repository
+	 */
+    public IngredientServiceImpl(IngredientRepository ingredientRepository, InventoryRepository inventoryRepository) {
+		super();
+		this.ingredientRepository = ingredientRepository;
+		this.inventoryRepository = inventoryRepository;
+	}
+
+	@Autowired
     private IngredientRepository ingredientRepository;
     
     @Autowired

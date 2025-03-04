@@ -12,7 +12,14 @@ import edu.ncsu.csc326.coffee_maker.entity.Inventory;
  */
 public class InventoryMapper {
 
-    /**
+	/**
+	 * Default constructor
+	 */
+    public InventoryMapper() {
+		super();
+	}
+
+	/**
      * Converts an Inventory entity to InventoryDto
      * @param inventory Inventory to convert
      * @return InventoryDto object

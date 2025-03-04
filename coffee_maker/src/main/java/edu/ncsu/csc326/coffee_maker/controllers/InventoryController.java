@@ -43,8 +43,7 @@ public class InventoryController {
 	/**
 	 * REST API endpoint to provide update access to the CoffeeMaker's singleton
 	 * Inventory.
-     * @param inventory
-     *            amounts to add to inventory
+     * @param inventoryDto - amounts to add to inventory
      * @return response to the request
 	 */
 	@PutMapping
@@ -57,6 +56,15 @@ public class InventoryController {
 	            .status(HttpStatus.BAD_REQUEST)
 	            .body(e.getMessage());
 	    }
+	}
+
+	/**
+	 * Default constructor
+	 * @param inventoryService - instance of IngredientService
+	 */
+	public InventoryController(InventoryService inventoryService) {
+		super();
+		this.inventoryService = inventoryService;
 	}
 
 }

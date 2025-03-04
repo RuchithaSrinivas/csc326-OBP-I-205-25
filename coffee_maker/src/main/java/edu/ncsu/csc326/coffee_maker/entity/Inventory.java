@@ -68,10 +68,18 @@ public class Inventory {
         this.id = id;
     }
 
+    /**
+     * getter method for getting all the ingredients
+     * @return the map of ingredients with name of the ingredient as key and quantity of the ingredient as value
+     */
     public Map<String, Integer> getIngredients() {
         return ingredients;
     }
 
+    /**
+     * setter method for getting all the ingredients
+     * @param ingredients - map of ingredients with name of the ingredient as key and quantity of the ingredient as value
+     */
     public void setIngredients(Map<String, Integer> ingredients) {
         this.ingredients = ingredients;
     }
