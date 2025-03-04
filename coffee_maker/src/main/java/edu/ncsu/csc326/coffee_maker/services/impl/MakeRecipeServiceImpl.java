@@ -23,9 +23,20 @@ import jakarta.transaction.Transactional;
 @Service
 public class MakeRecipeServiceImpl implements MakeRecipeService {
 
+    /**
+     * Default constructor
+     *
+     * @param inventoryRepository
+     *            - instance of InventoryRepository
+     */
+    public MakeRecipeServiceImpl ( final InventoryRepository inventoryRepository ) {
+        super();
+        this.inventoryRepository = inventoryRepository;
+    }
+
     /** Connection to the repository to work with the DAO + database */
     @Autowired
-    private InventoryRepository inventoryRepository;
+    private final InventoryRepository inventoryRepository;
 
     /**
      * Removes the ingredients used to make the specified recipe. Assumes that

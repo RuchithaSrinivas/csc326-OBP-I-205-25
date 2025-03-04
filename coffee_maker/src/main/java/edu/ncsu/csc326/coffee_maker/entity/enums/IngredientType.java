@@ -9,5 +9,28 @@ package edu.ncsu.csc326.coffee_maker.entity.enums;
  * </p>
  */
 public enum IngredientType {
-    COFFEE, MILK, SUGAR, CHOCOLATE, PUMPKIN_SPICE, APPLE_CIDER
+	/**
+	 * coffee type
+	 */
+    COFFEE, 
+    /**
+     * milk type
+     */
+    MILK, 
+    /**
+     * sugar type
+     */
+    SUGAR, 
+    /**
+     * chocolate type
+     */
+    CHOCOLATE, 
+    /**
+     * pumpkin spice
+     */
+    PUMPKIN_SPICE, 
+    /**
+     * apple cider
+     */
+    APPLE_CIDER
 }

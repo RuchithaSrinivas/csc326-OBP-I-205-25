@@ -14,7 +14,14 @@ import edu.ncsu.csc326.coffee_maker.entity.Ingredient;
  */
 public class IngredientMapper {
 
-    /**
+	/**
+	 * Default constructor
+	 */
+    public IngredientMapper() {
+		super();
+	}
+
+	/**
      * Converts an {@link Ingredient} entity to an {@link IngredientDto}.
      *
      * @param ingredient

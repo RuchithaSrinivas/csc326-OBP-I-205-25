@@ -1,7 +1,11 @@
 package edu.ncsu.csc326.coffee_maker.dto;
 
+/**
+ * Ingredient Data Transfer Object
+ */
 public class IngredientDto {
     /**
+     * getting for id
      * @return the id
      */
     public Long getId () {
@@ -9,14 +13,15 @@ public class IngredientDto {
     }
 
     /**
-     * @param id
-     *            the id to set
+     * setter for id
+     * @param id - the id to set
      */
     public void setId ( final Long id ) {
         this.id = id;
     }
 
     /**
+     * getter for amount
      * @return the amount
      */
     public int getAmount () {
@@ -24,8 +29,8 @@ public class IngredientDto {
     }
 
     /**
-     * @param amount
-     *            the amount to set
+     * setter for amount
+     * @param amount - the amount to set
      */
     public void setAmount ( final int amount ) {
         this.amount = amount;
@@ -48,8 +53,9 @@ public class IngredientDto {
 	}
     
     /**
-     * @param ingredientType
-     * @param amount
+     * Default constructor
+     * @param name - name of the ingredient
+     * @param amount - quantity of ingredient
      */
     public IngredientDto ( final String name, final int amount ) {
         super();
@@ -57,6 +63,9 @@ public class IngredientDto {
         this.name = name;
     }
 
+    /**
+     * created for Hibernate
+     */
     public IngredientDto () {
         // for Hibernate
     }

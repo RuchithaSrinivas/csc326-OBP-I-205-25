@@ -21,7 +21,6 @@ public interface RecipeService {
 	 * Returns the recipe with the given id.
 	 * @param recipeId recipe's id
 	 * @return the recipe with the given id
-	 * @throws ResourceNotFoundException if the recipe doesn't exist
 	 */
 	RecipeDto getRecipeById(Long recipeId);
 	
@@ -29,7 +28,6 @@ public interface RecipeService {
 	 * Returns the recipe with the given name
 	 * @param recipeName recipe's name
 	 * @return the recipe with the given name.
-	 * @throws ResourceNotFoundException if the recipe doesn't exist
 	 */
 	RecipeDto getRecipeByName(String recipeName);
 	
@@ -51,14 +49,12 @@ public interface RecipeService {
 	 * @param recipeId id of recipe to update
 	 * @param recipeDto values to update
 	 * @return updated recipe
-	 * @throws ResourceNotFoundException if the recipe doesn't exist
 	 */
 	RecipeDto updateRecipe(Long recipeId, RecipeDto recipeDto);
 	
 	/**
 	 * Deletes the recipe with the given id
 	 * @param recipeId recipe's id
-	 * @throws ResourceNotFoundException if the recipe doesn't exist
 	 */
 	void deleteRecipe(Long recipeId);
 	
@@ -68,8 +64,6 @@ public interface RecipeService {
 	 * @param recipeId id of the recipe to which ingredients should be added.
 	 * @param newIngredients list of ingredients to add.
 	 * @return updated recipe DTO with the new ingredients.
-	 * @throws ResourceNotFoundException if the recipe does not exist.
-	 * @throws IllegalArgumentException if more than 2 ingredients are added or if an ingredient has an invalid unit.
 	 */
 	RecipeDto addIngredientsToRecipe(Long recipeId, List<IngredientDto> newIngredients);
 	
@@ -78,7 +72,6 @@ public interface RecipeService {
 	 * 
 	 * @param recipeId id of the recipe from which the ingredient should be removed.
 	 * @param ingredientId idd of the ingredient to be deleted.
-	 * @throws ResourceNotFoundException if the recipe does not exist.
 	 */
 	void deleteIngredient(Long recipeId, Long ingredientId);
 	
@@ -89,8 +82,6 @@ public interface RecipeService {
 	 * @param ingredientId id of the ingredient whose quantity needs to be updated.
 	 * @param newQuantity updated quantity of the ingredient.
 	 * @return updated recipe DTO with the modified ingredient quantity.
-	 * @throws ResourceNotFoundException if the recipe does not exist.
-	 * @throws IllegalArgumentException if the new quantity is not a positive integer.
 	 */
 	RecipeDto updateIngredientQuantity(Long recipeId, Long ingredientId, int newQuantity);
 

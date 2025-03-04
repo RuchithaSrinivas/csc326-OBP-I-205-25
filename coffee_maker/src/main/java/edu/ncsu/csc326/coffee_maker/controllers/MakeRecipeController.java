@@ -24,24 +24,42 @@ import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 @RequestMapping ( "/api/makerecipe" )
 public class MakeRecipeController {
 
+    /**
+     * Default constructor
+     *
+     * @param inventoryService
+     *            - instance of InventoryService
+     * @param recipeService
+     *            - instance of RecipeService
+     * @param makeRecipeService
+     *            - instance of MakeRecipeService
+     */
+    public MakeRecipeController ( final InventoryService inventoryService, final RecipeService recipeService,
+            final MakeRecipeService makeRecipeService ) {
+        super();
+        this.inventoryService = inventoryService;
+        this.recipeService = recipeService;
+        this.makeRecipeService = makeRecipeService;
+    }
+
     /** Connection to InventoryService */
     @Autowired
-    private InventoryService  inventoryService;
+    private final InventoryService  inventoryService;
 
     /** Connection to RecipeService */
     @Autowired
-    private RecipeService     recipeService;
+    private final RecipeService     recipeService;
 
     /** Connection to MakeRecipeService */
     @Autowired
-    private MakeRecipeService makeRecipeService;
+    private final MakeRecipeService makeRecipeService;
 
     /**
      * REST API method to make coffee by completing a POST request with the ID
      * of the recipe as the path variable and the amount that has been paid as
      * the body of the response
      *
-     * @param name
+     * @param recipeName
      *            recipe name
      * @param amtPaid
      *            amount paid
