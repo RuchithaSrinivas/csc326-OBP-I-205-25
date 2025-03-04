@@ -28,6 +28,15 @@ import edu.ncsu.csc326.coffee_maker.services.RecipeService;
 @RequestMapping("/api/recipes")
 public class RecipeController {
 
+	/**
+	 * Default constructor
+	 * @param recipeService - instance of RecipeService
+	 */
+	public RecipeController(RecipeService recipeService) {
+		super();
+		this.recipeService = recipeService;
+	}
+
 	/** Connection to RecipeService */
 	@Autowired
 	private RecipeService recipeService;
@@ -88,8 +97,7 @@ public class RecipeController {
      * Inventory, by making a DELETE request to the API endpoint and indicating
      * the recipe to delete (as a path variable)
      *
-     * @param name
-     *            The name of the Recipe to delete
+     * @param recipeId - The id of the Recipe to delete
      * @return Success if the recipe could be deleted; an error if the recipe
      *         does not exist
      */
@@ -99,6 +107,14 @@ public class RecipeController {
     	return ResponseEntity.ok("Recipe deleted successfully.");
     }
     
+    /**
+     * REST API method to allow updating a Recipe from the list of recipes.
+     * Makes a PUT request to the API endpoint and indicates to update the selected recipe (path variable) 
+     * to have the contents of the new recipe DTO which is passed in the request body
+     * @param recipeId - id of the recipe
+     * @param recipeDto - the selected recipe will be updated to have the contents of this recipe DTO 
+     * @return Success if the recipe could be updated; an error if the recipe price or ingredients are invalid
+     */
     @PutMapping("/{id}/update-recipe")
     public ResponseEntity<RecipeDto> updateRecipe(@PathVariable("id") Long recipeId, @RequestBody RecipeDto recipeDto) {
     	if (recipeDto.getPrice() < 0) {

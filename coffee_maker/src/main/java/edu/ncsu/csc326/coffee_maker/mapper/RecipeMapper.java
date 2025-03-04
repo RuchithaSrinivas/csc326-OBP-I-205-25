@@ -11,6 +11,13 @@ import edu.ncsu.csc326.coffee_maker.entity.Recipe;
 public class RecipeMapper {
 	
 	/**
+	 * Default constructor
+	 */
+	public RecipeMapper() {
+		super();
+	}
+
+	/**
 	 * Converts a Recipe entity to RecipeDto
 	 * @param recipe Recipe to convert
 	 * @return RecipeDto object

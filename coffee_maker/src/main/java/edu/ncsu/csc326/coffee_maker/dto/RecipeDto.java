@@ -35,6 +35,7 @@ public class RecipeDto {
      * @param id recipe's id
      * @param name recipe's name
      * @param price recipe's price
+     * @param ingredients - list of ingredients which is used to make this recipe
      */
     public RecipeDto(Long id, String name, Integer price, List<Ingredient> ingredients) {
         this.id = id;

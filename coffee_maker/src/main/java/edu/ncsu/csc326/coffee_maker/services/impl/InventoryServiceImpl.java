@@ -97,7 +97,7 @@ public class InventoryServiceImpl implements InventoryService {
     /**
      * Validates an inventory DTO to ensure it and its ingredients meet required
      * criteria.
-     * 
+     *
      * @param inventoryDto
      *            the inventory DTO to validate
      * @throws IllegalArgumentException
